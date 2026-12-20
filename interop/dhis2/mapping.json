@@ -1,0 +1,17 @@
+{
+  "description": "Map eLMIS report fields to DHIS2 data elements. Replace the placeholder UIDs with those of the national DHIS2 instance. Products map to category option combos (or use one data element per product, per country design).",
+  "dataSet": "lmisMonthly01",
+  "orgUnitIdScheme": "CODE",
+  "dataElements": {
+    "opening_balance": "deOpenBal01",
+    "receipts": "deReceipt01",
+    "consumption": "deConsump01",
+    "losses_adjustments": "deLossAdj01",
+    "closing_balance": "deClosBal01",
+    "stockout_days": "deStkOut01"
+  },
+  "push": {
+    "endpoint": "POST {DHIS2_URL}/api/dataValueSets?orgUnitIdScheme=CODE",
+    "source": "GET /api/v1/reports/dhis2/{facility_id}?period=YYYYMM"
+  }
+}

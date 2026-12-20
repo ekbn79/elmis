@@ -1,0 +1,64 @@
+{
+  "urn": "urn:mediator:openhealth-elmis",
+  "version": "0.1.0",
+  "name": "OpenHealth eLMIS",
+  "description": "FHIR R4 facade, AI forecasting and facility finder for the OpenHealth eLMIS",
+  "defaultChannelConfig": [
+    {
+      "name": "OpenHealth eLMIS - FHIR R4",
+      "urlPattern": "^/fhir/.*$",
+      "routes": [
+        {
+          "name": "eLMIS FHIR facade",
+          "host": "openhealth-api",
+          "port": "8000",
+          "primary": true,
+          "type": "http",
+          "forwardAuthHeader": true
+        }
+      ],
+      "allow": ["emr", "shr", "elmis-admin"],
+      "methods": ["GET", "POST", "PUT"],
+      "type": "http",
+      "authType": "private",
+      "txViewAcl": ["admin"],
+      "txRerunAcl": ["admin"]
+    },
+    {
+      "name": "OpenHealth eLMIS - AI forecast",
+      "urlPattern": "^/api/v1/ai/forecast/.*$",
+      "routes": [
+        {"name": "Forecast service", "host": "openhealth-api", "port": "8000", "primary": true, "type": "http", "forwardAuthHeader": true}
+      ],
+      "allow": ["planning", "elmis-admin"],
+      "methods": ["GET"],
+      "type": "http",
+      "authType": "private"
+    },
+    {
+      "name": "OpenHealth eLMIS - Facility finder",
+      "urlPattern": "^/api/v1/facilities/nearby$",
+      "routes": [
+        {"name": "Nearby facilities", "host": "openhealth-api", "port": "8000", "primary": true, "type": "http"}
+      ],
+      "methods": ["GET"],
+      "type": "http",
+      "authType": "public"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "OpenHealth eLMIS API",
+      "host": "openhealth-api",
+      "port": "8000",
+      "path": "/fhir",
+      "type": "http"
+    }
+  ],
+  "configDefs": [
+    {"param": "emrSubscriberUrl", "displayName": "EMR subscriber URL", "description": "Where MedicationDispense bundles are pushed", "type": "string"}
+  ],
+  "config": {
+    "emrSubscriberUrl": "http://openhim-core:5001/shr/fhir"
+  }
+}

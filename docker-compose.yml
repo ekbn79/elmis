@@ -1,0 +1,53 @@
+# Pilot deployment: PostgreSQL + API (serving the web client).
+# Optional profile "interop" adds OpenHIM core + console:  docker compose --profile interop up -d
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: openhealth
+      POSTGRES_USER: openhealth
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openhealth"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  openhealth-api:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    environment:
+      DATABASE_URL: postgresql+psycopg://openhealth:${DB_PASSWORD}@db:5432/openhealth
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      CHAIN_SALT: ${CHAIN_SALT:?set CHAIN_SALT in .env}
+      EMR_SUBSCRIBER_URL: ${EMR_SUBSCRIBER_URL:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["8000:8000"]
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:4.4
+    profiles: [interop]
+    volumes: [mongodata:/data/db]
+    restart: unless-stopped
+
+  openhim-core:
+    image: jembi/openhim-core:v8.4.3
+    profiles: [interop]
+    environment:
+      mongo_url: mongodb://mongo/openhim
+      mongo_atnaUrl: mongodb://mongo/openhim
+    depends_on: [mongo]
+    ports: ["8080:8080", "5000:5000", "5001:5001"]
+    restart: unless-stopped
+
+  openhim-console:
+    image: jembi/openhim-console:v1.18.2
+    profiles: [interop]
+    ports: ["9000:80"]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  mongodata:

@@ -1,0 +1,35 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:7d1f6c0e-0000-4000-8000-000000000001",
+      "resource": {
+        "resourceType": "Patient",
+        "identifier": [{"system": "https://openhealth.example.org/fhir/sid/national-id", "value": "DEMO100003"}],
+        "name": [{"family": "Phiri", "given": ["Mphatso"]}],
+        "gender": "female",
+        "birthDate": "1992-04-17"
+      },
+      "request": {"method": "POST", "url": "Patient"}
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "status": "active",
+        "intent": "order",
+        "groupIdentifier": {"system": "https://emr.example.org/orders", "value": "ORDER-2026-000123"},
+        "subject": {"reference": "urn:uuid:7d1f6c0e-0000-4000-8000-000000000001"},
+        "requester": {"display": "Dr Example, OPD"},
+        "medicationCodeableConcept": {"coding": [{"system": "https://openhealth.example.org/fhir/sid/product-code", "code": "AMX250"}]},
+        "dosageInstruction": [{"text": "2 capsules three times daily for 5 days"}],
+        "dispenseRequest": {
+          "quantity": {"value": 30},
+          "expectedSupplyDuration": {"value": 5, "unit": "days"},
+          "performer": {"reference": "Location/H-N1"}
+        }
+      },
+      "request": {"method": "POST", "url": "MedicationRequest"}
+    }
+  ]
+}

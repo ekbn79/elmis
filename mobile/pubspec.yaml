@@ -1,0 +1,30 @@
+name: openhealth_mobile
+description: OpenHealth eLMIS mobile app for patients, community health workers and facility staff.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.2                       # BSD-3
+  flutter_secure_storage: ^9.2.2     # BSD-3, token stored in Android Keystore / iOS Keychain
+  sqflite: ^2.3.3                    # BSD-2, offline transaction queue
+  path: ^1.9.0
+  uuid: ^4.4.2                       # MIT, client ids so retries never post twice
+  geolocator: ^12.0.0                # MIT, GPS for the facility finder
+  flutter_map: ^7.0.2                # BSD-3, OpenStreetMap tiles
+  latlong2: ^0.9.1                   # Apache-2.0
+  mobile_scanner: ^5.2.3             # BSD-3, GS1 DataMatrix scanning
+  connectivity_plus: ^6.0.5          # BSD-3, replay the queue when back online
+  intl: ^0.19.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
