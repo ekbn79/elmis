@@ -274,7 +274,7 @@ class _RegisterPatientScreenState extends State<RegisterPatientScreen> {
       TextField(controller: _given, decoration: const InputDecoration(labelText: 'Given name')),
       TextField(controller: _family, decoration: const InputDecoration(labelText: 'Family name')),
       DropdownButtonFormField(
-        value: _sex,
+        initialValue: _sex,
         decoration: const InputDecoration(labelText: 'Sex'),
         items: const [
           DropdownMenuItem(value: 'female', child: Text('Female')),
@@ -286,7 +286,7 @@ class _RegisterPatientScreenState extends State<RegisterPatientScreen> {
       TextField(controller: _nid, decoration: const InputDecoration(labelText: 'National ID (optional)')),
       TextField(controller: _phone, decoration: const InputDecoration(labelText: 'Phone (optional)'), keyboardType: TextInputType.phone),
       DropdownButtonFormField(
-        value: _service,
+        initialValue: _service,
         decoration: const InputDecoration(labelText: 'Book for'),
         items: const ['OPD', 'ANC', 'ART refill', 'Immunisation', 'NCD clinic']
             .map((s) => DropdownMenuItem(value: s, child: Text(s)))

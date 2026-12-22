@@ -14,7 +14,7 @@ dependencies:
   sqflite: ^2.3.3                    # BSD-2, offline transaction queue
   path: ^1.9.0
   uuid: ^4.4.2                       # MIT, client ids so retries never post twice
-  geolocator: ^12.0.0                # MIT, GPS for the facility finder
+  geolocator: ^14.0.0                # MIT, GPS for the facility finder
   flutter_map: ^7.0.2                # BSD-3, OpenStreetMap tiles
   latlong2: ^0.9.1                   # Apache-2.0
   mobile_scanner: ^5.2.3             # BSD-3, GS1 DataMatrix scanning

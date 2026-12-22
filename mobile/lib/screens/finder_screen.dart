@@ -74,7 +74,7 @@ class _FinderScreenState extends State<FinderScreen> {
       Padding(
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
         child: DropdownButtonFormField<int?>(
-          value: _productId,
+          initialValue: _productId,
           isExpanded: true,
           decoration: const InputDecoration(labelText: 'Medicine I need (optional)'),
           items: [

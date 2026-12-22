@@ -132,9 +132,15 @@ jobs:
         run: docker compose down -v
       - name: Publish image to GitHub Container Registry
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        # Publishing depends on account package settings; a refusal here does not mean the build failed
+        continue-on-error: true
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           IMAGE=ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
-          docker build -f backend/Dockerfile -t "$IMAGE:latest" -t "$IMAGE:${GITHUB_SHA::7}" .
+          docker build -f backend/Dockerfile \
+            --label "org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}" \
+            --label "org.opencontainers.image.description=OpenHealth eLMIS API and web client" \
+            --label "org.opencontainers.image.licenses=Apache-2.0" \
+            -t "$IMAGE:latest" -t "$IMAGE:${GITHUB_SHA::7}" .
           docker push "$IMAGE:latest"
           docker push "$IMAGE:${GITHUB_SHA::7}"
