@@ -5,8 +5,12 @@ from datetime import date, timedelta
 
 import pytest
 
-_db = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
-os.environ["DATABASE_URL"] = f"sqlite:///{_db.name}"
+# TEST_DATABASE_URL runs the suite against PostgreSQL (as in CI); default is a temporary SQLite file.
+if os.getenv("TEST_DATABASE_URL"):
+    os.environ["DATABASE_URL"] = os.environ["TEST_DATABASE_URL"]
+else:
+    _db = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
+    os.environ["DATABASE_URL"] = f"sqlite:///{_db.name}"
 
 from fastapi.testclient import TestClient  # noqa: E402
 

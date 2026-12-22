@@ -46,13 +46,35 @@ Run the tests: `cd backend && python -m pytest -q`
 ## Run with Docker (pilot)
 
 ```bash
-cp .env.example .env                # set DB_PASSWORD, JWT_SECRET, CHAIN_SALT
+scripts/setup-env.sh                # writes .env with new random secrets
 docker compose up -d --build
 docker compose exec openhealth-api python -m app.seed   # optional demo data
 # with OpenHIM:  docker compose --profile interop up -d
 ```
 
 The API serves the web client at http://localhost:8000 and the API docs at http://localhost:8000/docs.
+
+## Builds (GitHub Actions)
+
+Every push to `main` runs `.github/workflows/ci.yml` on GitHub's servers:
+
+| Job | What it does | Output |
+| --- | --- | --- |
+| API tests | 16 end-to-end tests on SQLite and on PostgreSQL | Pass or fail |
+| Web client build | `npm ci` and `vite build` | `web-dist` artifact |
+| Android app | Generates the Android project, analyses the Dart code, builds a release APK | `openhealth-android-apk` artifact |
+| Docker stack | Generates `.env`, builds and starts PostgreSQL + API, seeds demo data, checks sign-in, chain and FHIR | Image `ghcr.io/ekbn79/elmis:latest` |
+
+Download the APK and web build from the run's page under Actions > Artifacts. Set the repository variable `API_URL` (Settings > Secrets and variables > Actions > Variables) to your server address before building the APK for real use; the default points at a local emulator. The APK is signed with a debug key, so it installs for testing but needs your own signing key before any store release.
+
+To run the published image on a server without building:
+
+```bash
+scripts/setup-env.sh
+docker pull ghcr.io/ekbn79/elmis:latest
+# in docker-compose.yml replace the "build:" line of openhealth-api with: image: ghcr.io/ekbn79/elmis:latest
+docker compose up -d
+```
 
 ## Key endpoints
 

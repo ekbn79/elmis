@@ -1,0 +1,140 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: API tests (SQLite and PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: openhealth
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: openhealth
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U openhealth"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Tests on SQLite
+        run: python -m pytest -q
+      - name: Tests on PostgreSQL
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://openhealth:test@localhost:5432/openhealth
+        run: python -m pytest -q
+
+  web:
+    name: Web client build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
+
+  mobile:
+    name: Android app (APK)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Android and iOS project folders
+        run: tool/configure_platforms.sh
+      - run: flutter pub get
+      - name: Static analysis
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: Build release APK
+        # Set the repository variable API_URL (Settings > Secrets and variables > Actions > Variables)
+        # to the server address the app should use.
+        run: flutter build apk --release --dart-define=API_URL=${{ vars.API_URL || 'http://10.0.2.2:8000' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openhealth-android-apk
+          path: mobile/build/app/outputs/flutter-apk/app-release.apk
+
+  docker:
+    name: Docker stack (build, start, smoke test, publish)
+    needs: [backend, web]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create .env with generated secrets
+        run: scripts/setup-env.sh
+      - name: Build and start PostgreSQL + API
+        run: docker compose up -d --build
+      - name: Wait for the API
+        run: |
+          for i in $(seq 1 60); do
+            curl -fsS http://localhost:8000/health && exit 0
+            sleep 3
+          done
+          docker compose logs; exit 1
+      - name: Load demo data and check sign-in, stock and FHIR
+        run: |
+          docker compose exec -T openhealth-api python -m app.seed
+          TOKEN=$(curl -fsS -X POST http://localhost:8000/api/v1/auth/token \
+            -d 'username=dispenser&password=openhealth' | python3 -c 'import sys,json; print(json.load(sys.stdin)["access_token"])')
+          curl -fsS -H "Authorization: Bearer $TOKEN" http://localhost:8000/api/v1/chain/verify
+          curl -fsS http://localhost:8000/fhir/metadata > /dev/null
+          curl -fsS http://localhost:8000/ | grep -q '<div id="root">'
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs
+      - name: Stop
+        if: always()
+        run: docker compose down -v
+      - name: Publish image to GitHub Container Registry
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          IMAGE=ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          docker build -f backend/Dockerfile -t "$IMAGE:latest" -t "$IMAGE:${GITHUB_SHA::7}" .
+          docker push "$IMAGE:latest"
+          docker push "$IMAGE:${GITHUB_SHA::7}"

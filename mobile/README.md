@@ -14,7 +14,7 @@ The repository holds the Dart code only. Generate the platform folders once, the
 
 ```bash
 cd mobile
-flutter create --platforms=android,ios --org org.openhealth .
+tool/configure_platforms.sh        # creates android/ and ios/ and adds the permissions below
 flutter pub get
 flutter run --dart-define=API_URL=https://your-server.example.org
 ```
@@ -22,6 +22,8 @@ flutter run --dart-define=API_URL=https://your-server.example.org
 `10.0.2.2:8000` (the default) reaches a local API from the Android emulator.
 
 ## Platform permissions
+
+`tool/configure_platforms.sh` adds these for you; they are listed here for reference.
 
 Android, `android/app/src/main/AndroidManifest.xml` (inside `<manifest>`):
 
