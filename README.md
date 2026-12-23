@@ -1,5 +1,9 @@
 # OpenHealth eLMIS
 
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/ekbn79/elmis?quickstart=1)
+
+Fastest demo: click the button above. The system installs, loads demo data and opens in your browser in a few minutes (see `.devcontainer/README.md`).
+
 An open source electronic logistics management information system (eLMIS) with:
 
 - **Supply chain**: product catalogue (GS1 GTIN), facility hierarchy, stock by batch and expiry, receipts (GS1 scan), issues and transfers, adjustments, physical counts, requisitions with approval, alerts.
